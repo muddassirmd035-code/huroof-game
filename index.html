@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>चाँद अलिफ़ बा: अरबी हुरूफ़ का खेल</title>
+<meta name="claude:search" content="A colorful Arabic alphabet game in Hindi with a moon and clouds theme. Tap any of the 28 letters to hear it and see an Islamic word, or play a find-the-letter quiz that counts stars. Also called Alif Ba Ta learning game or Arabic huroof for kids.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--sky:#bfe3ff;--sky2:#ffe3f1;--ink:#27205c;--card:#fff;--cloud:#fff;--moon:#ffc93c}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--sky:#17134a;--sky2:#4a2468;--ink:#fff4d6;--card:#2c2670;--cloud:#6c66b8}}
+:root[data-theme=dark]{color-scheme:dark;--sky:#17134a;--sky2:#4a2468;--ink:#fff4d6;--card:#2c2670;--cloud:#6c66b8}
+*{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--sky),var(--sky2)) fixed var(--sky);color:var(--ink);font-family:'Baloo 2',system-ui,sans-serif;text-align:center}
+main{max-width:560px;margin:auto;padding:14px}
+.top{position:relative;height:84px}
+.moon{position:absolute;left:calc(50% - 40px);top:0;width:76px;height:76px;border-radius:50%;box-shadow:-18px 10px 0 0 var(--moon);transform:translate(16px,-8px)}
+.cl{position:absolute;width:90px;height:28px;border-radius:30px;background:var(--cloud);top:44px;left:2%}
+.cl::before{content:"";position:absolute;width:42px;height:42px;border-radius:50%;background:inherit;left:22px;top:-20px}
+.cl.r{left:auto;right:4%;top:24px}
+h1{margin:4px 0 8px;font-size:1.7rem}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tab{background:var(--card);border-radius:30px;padding:6px 20px;margin:0 4px;font-weight:800}
+.tab[aria-pressed=true]{background:var(--moon);color:#27205c}
+#panel{background:var(--card);border-radius:34px;padding:12px;margin:14px 0;min-height:200px}
+.ar{font-family:Amiri,serif;direction:rtl;line-height:1.5}
+#big{font-size:4.2rem}
+#word{font-size:2.4rem}
+.say{background:#7be0c3;color:#173d35;border-radius:30px;padding:6px 18px;font-weight:800}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;direction:rtl}
+.l{border-radius:22px;aspect-ratio:1;font-family:Amiri,serif;font-size:2.3rem;color:#27205c;box-shadow:0 5px 0 rgba(39,32,92,.3)}
+.l:active{transform:translateY(4px);box-shadow:none}
+.l.sel{outline:4px solid var(--ink)}
+.l:nth-child(5n+1){background:#ff9ebb}.l:nth-child(5n+2){background:#ffd166}.l:nth-child(5n+3){background:#8ee3a1}.l:nth-child(5n+4){background:#8fd3ff}.l:nth-child(5n){background:#cdb4ff}
+:root:root:root{color-scheme:dark;--sky:#1c1670;--sky2:#1c1670;--ink:#fff4d6;--cloud:#8f88e0;--card:#fffdf6}
+body{background:radial-gradient(#ffffff66 1.5px,transparent 2px) 0 0/54px 62px,#1c1670}
+.tab{color:#27205c}
+#panel{color:#27205c;border:4px solid #ffc93c;border-radius:50% 50% 28px 28px/130px 130px 28px 28px;padding:28px 12px 14px;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#big{font-size:3.4rem;color:#b5175e}
+.pic{font-size:4rem;line-height:1.2}
+#grid{gap:12px}
+.l{aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;padding:4px 2px 8px;border-radius:24px}
+.l span{display:block;height:4.2rem;line-height:3.6rem;font-size:2.4rem}
+.l small{font:800 .85rem 'Baloo 2',system-ui,sans-serif}
+.l.sel{outline:5px solid #fff}
+</style>
+</head>
+<body>
+<main>
+<div class="top" aria-hidden="true"><div class="cl"></div><div class="moon"></div><div class="cl r"></div></div>
+<h1>अरबिक हुरूफ़ टच गेम</h1>
+<button class="tab" id="learn" aria-pressed="true">सीखो</button><button class="tab" id="play" aria-pressed="false">खेलो</button>
+<div id="panel" aria-live="polite"></div>
+<div id="grid"></div>
+</main>
+<script>
+const D=`ا|أَلِف|अलिफ़|اَللّٰه|अल्लाह|अल्लाह तआला
+ب|بَاء|बा|بِسْمِ اللّٰه|बिस्मिल्लाह|अल्लाह के नाम से
+ت|تَاء|ता|تَوْبَة|तौबा|गुनाहों से पलटना
+ث|ثَاء|सा|ثَوَاب|सवाब|नेकी का अज्र
+ج|جِيم|जीम|جَنَّة|जन्नत|स्वर्ग
+ح|حَاء|हा|حَمْد|हम्द|अल्लाह की तारीफ़
+خ|خَاء|ख़ा|خَيْر|ख़ैर|भलाई
+د|دَال|दाल|دُعَاء|दुआ|अल्लाह से माँगना
+ذ|ذَال|ज़ाल|ذِكْر|ज़िक्र|अल्लाह की याद
+ر|رَاء|रा|رَحْمَة|रहमत|मेहरबानी
+ز|زَاي|ज़ा|زَكَاة|ज़कात|माल का हक़
+س|سِين|सीन|سَلَام|सलाम|सलामती
+ش|شِين|शीन|شُكْر|शुक्र|शुक्रिया अदा करना
+ص|صَاد|साद|صَلَاة|सलात|नमाज़
+ض|ضَاد|ज़ाद|ضِيَاء|ज़िया|रौशनी
+ط|طَاء|तो|طَهَارَة|तहारत|पाकी
+ظ|ظَاء|ज़ो|ظُهْر|ज़ुहर|दोपहर की नमाज़
+ع|عَيْن|ऐन|عِلْم|इल्म|ज्ञान
+غ|غَيْن|ग़ैन|غَفُور|ग़फ़ूर|बख़्शने वाला
+ف|فَاء|फ़ा|فَجْر|फ़ज्र|सुबह की नमाज़
+ق|قَاف|क़ाफ़|قُرْآن|क़ुरआन|अल्लाह की किताब
+ك|كَاف|काफ़|كَعْبَة|काबा|अल्लाह का घर
+ل|لَام|लाम|لَيْلَةُ الْقَدْر|लैलतुल क़द्र|क़द्र की रात
+م|مِيم|मीम|مَسْجِد|मस्जिद|सजदे की जगह
+ن|نُون|नून|نُور|नूर|रौशनी
+ه|هَاء|हा (हल्की)|هِدَايَة|हिदायत|सीधी राह
+و|وَاو|वाव|وُضُوء|वुज़ू|नमाज़ से पहले पाकी
+ي|يَاء|या|يَقِين|यक़ीन|पक्का भरोसा`.split('\n').map(r=>r.split('|'));
+const $=i=>document.getElementById(i),P=$('panel'),G=$('grid');
+const E='🕋 🍽️ 🤲 ⚖️ 🌴 🙌 🎁 🤲 📿 🌧️ 💰 🤝 💐 🕌 💡 💧 ☀️ 📚 💚 🌅 📖 🕋 ✨ 🕌 🌟 🛤️ 🚿 🔒'.split(' ');
+let quiz=false,target,stars=0,locked=false;
+const synth=window.speechSynthesis;
+if(synth)synth.getVoices();
+function speak(...t){
+ if(!synth)return;
+ synth.cancel();
+ const v=synth.getVoices().find(v=>v.lang.startsWith('ar'));
+ t.forEach(x=>{
+  let s=x.replace(/([او])ء$/,'$1').replace(/ة$/,'هْ');
+  if(!/(ا|ُو|ِي|ْ)$/.test(s))s+='ْ';
+  const u=new SpeechSynthesisUtterance(s);u.lang=v?v.lang:'ar-SA';if(v)u.voice=v;u.rate=.7;synth.speak(u)});
+}
+function show(d){
+ P.innerHTML=`<div class="ar" id="big">${d[1]}</div><div class="pic" aria-hidden="true">${E[D.indexOf(d)]}</div><div class="ar" id="word">${d[3]}</div><b>${d[2]} से ${d[4]}</b><div>${d[5]}</div><p><button class="say">🔊 फिर सुनो</button></p>`;
+ P.querySelector('.say').onclick=()=>speak(d[1],d[3]);
+}
+function ask(){
+ locked=false;
+ let n;do n=D[Math.random()*D.length|0];while(n===target);
+ target=n;
+ P.innerHTML=`<h2>“${n[2]}” कौन सा है?</h2><p id="msg">नीचे सही हर्फ़ दबाओ</p><p><button class="say">🔊 सुनो</button></p><b>⭐ ${stars}</b>`;
+ P.querySelector('.say').onclick=()=>speak(n[1]);
+ speak(n[1]);
+}
+D.forEach(d=>{
+ const b=document.createElement('button');
+ b.className='l';b.innerHTML=`<span>${d[0]}</span><small>${d[2]}</small>`;b.setAttribute('aria-label',d[2]);
+ b.onclick=()=>{
+  if(!quiz){G.querySelector('.sel')?.classList.remove('sel');b.classList.add('sel');show(d);speak(d[1],d[3]);P.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(locked)return;
+  if(d===target){locked=true;stars++;$('msg').textContent=`माशाअल्लाह! सही जवाब 🌙 ${d[4]}`;speak(d[3]);setTimeout(()=>{if(quiz&&locked)ask()},1800)}
+  else $('msg').textContent=`यह “${d[2]}” है, फिर कोशिश करो`;
+ };
+ G.appendChild(b);
+});
+function mode(q){
+ quiz=q;locked=false;
+ $('play').setAttribute('aria-pressed',q);$('learn').setAttribute('aria-pressed',!q);
+ G.querySelector('.sel')?.classList.remove('sel');
+ if(q)ask();else P.innerHTML='<h2>कोई भी हर्फ़ दबाओ 🌙</h2><p>आवाज़ सुनो और उसका लफ़्ज़ देखो</p>';
+}
+$('learn').onclick=()=>mode(false);$('play').onclick=()=>mode(true);
+mode(false);
+</script>
+</body>
+</html>
